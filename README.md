@@ -1,0 +1,48 @@
+# Claudencaught 🥷💸
+
+> Someone floated the Fable credits QR in the group chat at Claude Build Day… now there are **thieves** in the classroom.
+
+A 3-minute multiplayer party game for 5–20 people. Everyone joins (scan the QR!) as a Claude Code critter. A few are secretly **Thieves** stealing Fable credits; the **Students** claim credits for the class and try to catch them. Get it right and cartoon-Jensen walks in and **kicks the thief off the map**. Get it wrong and you're frozen with a 🤡.
+
+## How to play
+| | |
+|---|---|
+| Move | WASD / arrows · touch joystick |
+| Claim / Siphon | hold **E** at a laptop |
+| Accuse closest player | **Space** — thief → kicked 🦵, innocent → *you* freeze 10s |
+| Pickpocket (thieves) | **F** |
+| Dhokla MCP trap (students) / Fafda disguise (thieves) | **Q** |
+| Gathiya Dash (thieves leave crumbs!) | **R** |
+| Chai Break — everyone freezes, once per round | **C** |
+| Emotes | **1–4** |
+
+Tells: laptops flash **red** when siphoned, Dhokla traps make thieves glow **SUS**, Gathiya crumbs give away dashing thieves. Mid-round the **QR Leak** hits: 3× credits for 15s — pure chaos, perfect cover.
+
+## Run locally
+```bash
+npm install
+npm run dev          # PartyKit on :1999 + Vite on :5173 (also on your LAN IP for phones)
+```
+Open http://localhost:5173 in a few tabs (each tab = a player). For phones on the same Wi-Fi, open the Network URL Vite prints — the lobby QR points there.
+
+## Deploy (GitHub → Vercel + PartyKit)
+Vercel can't hold WebSockets, so the game server runs on PartyKit (free) and the client on Vercel.
+1. `npx partykit login` then `npm run deploy:party` → note the host, e.g. `claudencaught.<you>.partykit.dev`
+2. Import the GitHub repo in Vercel, add env var `VITE_PARTY_HOST=claudencaught.<you>.partykit.dev`, deploy.
+
+## Make it yours
+- **Art** → `public/assets/` (see `public/assets/README.md`). Missing files fall back to built-in pixel art.
+- **Music / SFX / voice lines** → `public/audio/` (see `public/audio/README.md`). Missing files fall back to a built-in synth garba groove.
+- **Gujarati slang & Jensen one-liners** → `src/content/lines.ts`
+- **Balance** (round length, targets, cooldowns, skills) → `shared/config.ts`
+- **Classroom layout** (desks, laptops, snack table) → `shared/map.ts`
+
+## Code map
+```
+party/server.ts      authoritative game server (rooms, roles, 15Hz tick, rules)
+shared/              config, message types, map + collision (used by both sides)
+src/scenes/World.ts  Phaser world: map, avatars, prediction/interpolation
+src/scenes/kick.ts   the Jensen kick cutscene
+src/ui/              DOM screens (home, lobby+QR, role reveal, results) and HUD
+src/audio.ts         music/SFX (files or synth fallback)
+```
