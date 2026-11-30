@@ -21,7 +21,7 @@ Tells: laptops flash **red** when siphoned, Dhokla traps make thieves glow **SUS
 ## Run locally
 ```bash
 npm install
-npm run dev          # PartyKit on :1999 + Vite on :5173 (also on your LAN IP for phones)
+npm run dev          # game server (wrangler) on :1999 + Vite on :5173 (also on your LAN IP for phones)
 ```
 Open http://localhost:5173 in a few tabs (each tab = a player). For phones on the same Wi-Fi, open the Network URL Vite prints — the lobby QR points there.
 
@@ -34,12 +34,14 @@ npm run bots -- TEST 8 --start --loop   # bots-only match that replays forever (
 ```
 Bots wander the hall, claim/siphon at laptops, pickpocket, drop dhokla traps, dash, emote and
 sometimes accuse (occasionally wrongly). Point them at production with
-`PARTY_HOST=claudencaught.<you>.partykit.dev npm run bots -- ABCD`.
+`PARTY_HOST=claudencaught.<your-subdomain>.workers.dev npm run bots -- ABCD`.
 
-## Deploy (GitHub → Vercel + PartyKit)
-Vercel can't hold WebSockets, so the game server runs on PartyKit (free) and the client on Vercel.
-1. `npx partykit login` then `npm run deploy:party` → note the host, e.g. `claudencaught.<you>.partykit.dev`
-2. Import the GitHub repo in Vercel, add env var `VITE_PARTY_HOST=claudencaught.<you>.partykit.dev`, deploy.
+## Deploy (GitHub → Vercel + Cloudflare)
+Vercel can't hold WebSockets, so the game server is a Cloudflare Worker + Durable Objects
+([PartyServer](https://github.com/cloudflare/partykit/tree/main/packages/partyserver)) — free tier is plenty.
+1. `npx wrangler login` (opens the browser once)
+2. `npm run deploy:party` → prints your URL, e.g. `https://claudencaught.<your-subdomain>.workers.dev`
+3. In Vercel: import the GitHub repo, add env var `VITE_PARTY_HOST=claudencaught.<your-subdomain>.workers.dev` (no `https://`), deploy.
 
 ## Assets pipeline
 - `tools/process_assets.py` turns `Assets/` (raw art) into game sprites in `public/assets/`: tintable Claude critter (+ `> <` squint face), Jensen sticker with legs, pixelated lobby backdrop.

@@ -7,7 +7,7 @@ let socket: PartySocket | null = null;
 function partyHost() {
   const env = import.meta.env.VITE_PARTY_HOST as string | undefined;
   if (env) return env;
-  return `${location.hostname}:1999`; // `partykit dev`
+  return `${location.hostname}:1999`; // `wrangler dev` (npm run dev)
 }
 
 /** Stable per-tab id so a refresh rejoins the same player. */

@@ -6,7 +6,7 @@
  *   npm run bots -- ABCD 6 --start --loop   # bots-only: a bot hosts, starts, and replays rounds
  *
  * Env: PARTY_HOST (default 127.0.0.1:1999). Use your deployed host to test production,
- *      e.g. PARTY_HOST=claudencaught.you.partykit.dev npm run bots -- ABCD
+ *      e.g. PARTY_HOST=claudencaught.<sub>.workers.dev npm run bots -- ABCD
  */
 import { CONFIG as C } from "../shared/config";
 import { STATION_POS, collides, dist, moveWithCollision, randomSpawn } from "../shared/map";

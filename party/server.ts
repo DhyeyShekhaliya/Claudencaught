@@ -1,4 +1,4 @@
-import type * as Party from "partykit/server";
+import { Server, routePartykitRequest, type Connection } from "partyserver";
 import { CONFIG as C } from "../shared/config";
 import { STATION_POS, dist, moveWithCollision, randomSpawn } from "../shared/map";
 import {
@@ -58,7 +58,10 @@ const cleanName = (s: unknown) =>
     .trim()
     .slice(0, 16) || "Anon Claude";
 
-export default class Server implements Party.Server {
+type Env = { Main: DurableObjectNamespace<GameRoom> };
+
+/** One instance (Durable Object) per room code. */
+export class GameRoom extends Server<Env> {
   phase: Phase = "lobby";
   players = new Map<string, Player>();
   hostId: string | null = null;
@@ -76,11 +79,9 @@ export default class Server implements Party.Server {
   timer: ReturnType<typeof setInterval> | null = null;
   lastResults: ServerMsg | null = null;
 
-  constructor(readonly room: Party.Room) {}
-
   // ---------- connection lifecycle ----------
 
-  onConnect(conn: Party.Connection) {
+  onConnect(conn: Connection) {
     const p = this.players.get(conn.id);
     if (p) {
       p.connected = true;
@@ -92,7 +93,7 @@ export default class Server implements Party.Server {
     }
   }
 
-  onClose(conn: Party.Connection) {
+  onClose(conn: Connection) {
     const p = this.players.get(conn.id);
     if (!p) return;
     if (this.phase === "lobby") this.players.delete(conn.id);
@@ -105,7 +106,7 @@ export default class Server implements Party.Server {
     this.sendLobby();
   }
 
-  onMessage(raw: string | ArrayBuffer | ArrayBufferView, sender: Party.Connection) {
+  onMessage(sender: Connection, raw: string | ArrayBuffer | ArrayBufferView) {
     if (typeof raw !== "string") return;
     let msg: ClientMsg;
     try {
@@ -147,7 +148,7 @@ export default class Server implements Party.Server {
 
   // ---------- lobby ----------
 
-  handleJoin(conn: Party.Connection, name: string, color: string) {
+  handleJoin(conn: Connection, name: string, color: string) {
     let p = this.players.get(conn.id);
     const safeColor = (C.COLORS as readonly string[]).includes(color) ? color : C.COLORS[0];
     if (!p) {
@@ -188,26 +189,26 @@ export default class Server implements Party.Server {
       spectator: p.spectator,
       connected: p.connected,
     }));
-    return { t: "lobby", phase: this.phase, room: this.room.id, hostId: this.hostId, players };
+    return { t: "lobby", phase: this.phase, room: this.name, hostId: this.hostId, players };
   }
 
   sendLobby() {
-    this.room.broadcast(JSON.stringify(this.lobbyMsg()));
+    this.broadcast(JSON.stringify(this.lobbyMsg()));
   }
 
-  send(conn: Party.Connection, msg: ServerMsg) {
+  send(conn: Connection, msg: ServerMsg) {
     conn.send(JSON.stringify(msg));
   }
 
   sendTo(id: string, msg: ServerMsg) {
-    const conn = this.room.getConnection(id);
+    const conn = this.getConnection(id);
     if (conn) conn.send(JSON.stringify(msg));
   }
 
   event(e: GameEvent, to?: string) {
     const msg: ServerMsg = { t: "event", e };
     if (to) this.sendTo(to, msg);
-    else this.room.broadcast(JSON.stringify(msg));
+    else this.broadcast(JSON.stringify(msg));
   }
 
   sendYou(p: Player) {
@@ -220,7 +221,7 @@ export default class Server implements Party.Server {
 
   // ---------- round ----------
 
-  startRound(conn: Party.Connection) {
+  startRound(conn: Connection) {
     for (const [id, pl] of this.players) if (!pl.connected) this.players.delete(id);
     const roster = [...this.players.values()];
     if (roster.length < C.MIN_PLAYERS) {
@@ -387,7 +388,7 @@ export default class Server implements Party.Server {
     return best;
   }
 
-  handleAction(p: Player, conn: Party.Connection, a: ActionKey) {
+  handleAction(p: Player, conn: Connection, a: ActionKey) {
     const now = Date.now();
     if (p.spectator || p.busted) return;
     const helpless = now < p.frozenUntil || now < p.stunnedUntil || now < this.chaiUntil;
@@ -479,7 +480,7 @@ export default class Server implements Party.Server {
     }));
     const crumbs = this.crumbs.map((c) => [c.x, c.y] as [number, number]);
 
-    for (const conn of this.room.getConnections()) {
+    for (const conn of this.getConnections()) {
       const viewer = this.players.get(conn.id);
       const viewerThief = !!viewer && !viewer.spectator && viewer.role === "thief";
       const seeAll = !viewer || viewer.spectator || viewer.busted;
@@ -570,8 +571,15 @@ export default class Server implements Party.Server {
       roles: inRound.map((p) => ({ id: p.id, name: p.name, color: p.color, role: p.role, busted: p.busted })),
       awards,
     };
-    this.room.broadcast(JSON.stringify(this.lastResults));
+    this.broadcast(JSON.stringify(this.lastResults));
     for (const p of this.players.values()) p.spectator = false;
     this.sendLobby();
   }
 }
+
+// Worker entry: routes /parties/main/<room> to the GameRoom Durable Object for that room.
+export default {
+  async fetch(request: Request, env: Env) {
+    return (await routePartykitRequest(request, env)) || new Response("Claudencaught game server 🥷", { status: 404 });
+  },
+} satisfies ExportedHandler<Env>;
