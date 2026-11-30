@@ -30,9 +30,13 @@ Vercel can't hold WebSockets, so the game server runs on PartyKit (free) and the
 1. `npx partykit login` then `npm run deploy:party` → note the host, e.g. `claudencaught.<you>.partykit.dev`
 2. Import the GitHub repo in Vercel, add env var `VITE_PARTY_HOST=claudencaught.<you>.partykit.dev`, deploy.
 
+## Assets pipeline
+- `tools/process_assets.py` turns `Assets/` (raw art) into game sprites in `public/assets/`: tintable Claude critter (+ `> <` squint face), Jensen sticker with legs, pixelated lobby backdrop.
+- `tools/compose_music.py` renders the original chiptune soundtrack (150 BPM, A minor, four-on-the-floor + square arps + turbo-whistle riser) to `public/audio/bgm-*.wav`. Tweak the melody/progression there and re-run.
+
 ## Make it yours
 - **Art** → `public/assets/` (see `public/assets/README.md`). Missing files fall back to built-in pixel art.
-- **Music / SFX / voice lines** → `public/audio/` (see `public/audio/README.md`). Missing files fall back to a built-in synth garba groove.
+- **Music / SFX / voice lines** → `public/audio/` (see `public/audio/README.md`). Missing files fall back to a built-in synth.
 - **Gujarati slang & Jensen one-liners** → `src/content/lines.ts`
 - **Balance** (round length, targets, cooldowns, skills) → `shared/config.ts`
 - **Classroom layout** (desks, laptops, snack table) → `shared/map.ts`

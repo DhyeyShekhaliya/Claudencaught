@@ -3,7 +3,9 @@ import Phaser from "phaser";
 // Drop real art into public/assets/ with these names and it is used automatically.
 // Anything missing falls back to the generated pixel-art placeholder below.
 const ASSETS = {
-  avatar: "/assets/avatar.png", // Claude Code avatar, light/white so it can be tinted per player
+  avatar: "/assets/avatar.png", // Claude Code avatar, white so it can be tinted per player
+  "avatar-outline": "/assets/avatar-outline.png", // white sticker border drawn behind the avatar (not tinted)
+  "avatar-squint": "/assets/avatar-squint.png", // > < face for frozen / stunned / busted
   classroom: "/assets/classroom.png", // top-down classroom, 1600x1000
   jensen: "/assets/jensen.png", // cartoon leather-jacket CEO (kicker)
   station: "/assets/station.png", // credit laptop
@@ -75,6 +77,13 @@ export class Boot extends Phaser.Scene {
         { W: 0xffffff, K: 0x1f1e1d },
         3,
       );
+
+    if (!has("avatar-outline")) {
+      const g = this.make.graphics({}, false);
+      g.generateTexture("avatar-outline", 2, 2);
+      g.destroy();
+    }
+    if (!has("avatar-squint")) this.textures.addImage("avatar-squint", this.textures.get("avatar").getSourceImage() as HTMLImageElement);
 
     if (!has("jensen"))
       pixelTexture(

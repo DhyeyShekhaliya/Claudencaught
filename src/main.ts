@@ -9,7 +9,7 @@ import { initScreens } from "./ui/screens";
 new Phaser.Game({
   type: Phaser.AUTO,
   parent: "game",
-  backgroundColor: "#2a2522",
+  backgroundColor: "#0b1020",
   pixelArt: true,
   scale: { mode: Phaser.Scale.RESIZE, width: window.innerWidth, height: window.innerHeight },
   scene: [Boot, World],

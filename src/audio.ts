@@ -28,7 +28,8 @@ class AudioMgr {
   files: Partial<Record<string, string>> = {};
   musicMode: "off" | "lobby" | "game" = "off";
   intense = false;
-  musicEl: HTMLAudioElement | null = null;
+  buffers: Partial<Record<"game" | "lobby", AudioBuffer>> = {};
+  musicSrc: AudioBufferSourceNode | null = null;
   private step = 0;
   private nextTime = 0;
   private schedTimer: number | null = null;
@@ -43,7 +44,7 @@ class AudioMgr {
     this.master.gain.value = this.muted ? 0 : 0.8;
     this.master.connect(this.ctx.destination);
     this.musicBus = this.ctx.createGain();
-    this.musicBus.gain.value = 0.35;
+    this.musicBus.gain.value = 0.4;
     this.musicBus.connect(this.master);
     this.sfxBus = this.ctx.createGain();
     this.sfxBus.gain.value = 0.7;
@@ -54,18 +55,32 @@ class AudioMgr {
         const u = `/audio/sfx-${n}.mp3`;
         if (await exists(u, "audio")) this.files[n] = u;
       }),
-      (async () => (await exists("/audio/bgm-game.mp3", "audio")) && (this.files.bgmGame = "/audio/bgm-game.mp3"))(),
-      (async () => (await exists("/audio/bgm-lobby.mp3", "audio")) && (this.files.bgmLobby = "/audio/bgm-lobby.mp3"))(),
+      this.loadMusic("game"),
+      this.loadMusic("lobby"),
     ];
     await Promise.all(checks);
     if (this.musicMode !== "off") this.music(this.musicMode, true);
+  }
+
+  /** bgm-<mode>.wav (preferred: loops gaplessly) or .mp3, decoded into a buffer. */
+  private async loadMusic(mode: "game" | "lobby") {
+    for (const ext of ["wav", "mp3"]) {
+      const url = `/audio/bgm-${mode}.${ext}`;
+      if (!(await exists(url, "audio"))) continue;
+      try {
+        const data = await (await fetch(url)).arrayBuffer();
+        this.buffers[mode] = await this.ctx!.decodeAudioData(data);
+        return;
+      } catch {
+        /* try next */
+      }
+    }
   }
 
   toggleMute() {
     this.muted = !this.muted;
     localStorage.setItem("cc-muted", this.muted ? "1" : "0");
     if (this.master) this.master.gain.value = this.muted ? 0 : 0.8;
-    if (this.musicEl) this.musicEl.muted = this.muted;
     return this.muted;
   }
 
@@ -78,14 +93,16 @@ class AudioMgr {
     this.stopMusic();
     if (!this.ctx || mode === "off") return;
 
-    const file = mode === "game" ? this.files.bgmGame : this.files.bgmLobby ?? this.files.bgmGame;
-    if (file) {
-      const el = new Audio(file);
-      el.loop = true;
-      el.volume = mode === "game" ? 0.45 : 0.3;
-      el.muted = this.muted;
-      el.play().catch(() => {});
-      this.musicEl = el;
+    const buf = this.buffers[mode] ?? (mode === "lobby" ? this.buffers.game : undefined);
+    if (buf) {
+      const src = this.ctx.createBufferSource();
+      src.buffer = buf;
+      src.loop = true;
+      const g = this.ctx.createGain();
+      g.gain.value = mode === "game" ? 1.0 : 0.75;
+      src.connect(g).connect(this.musicBus);
+      src.start();
+      this.musicSrc = src;
       return;
     }
     this.step = 0;
@@ -96,15 +113,20 @@ class AudioMgr {
   setIntense(on: boolean) {
     if (on === this.intense) return;
     this.intense = on;
-    if (this.musicEl) this.musicEl.playbackRate = on ? 1.18 : 1;
+    // last 30s: the track spools up like a turbo (faster + higher)
+    if (this.musicSrc && this.ctx) this.musicSrc.playbackRate.setTargetAtTime(on ? 1.12 : 1, this.ctx.currentTime, 0.6);
   }
 
   private stopMusic() {
     if (this.schedTimer) clearInterval(this.schedTimer);
     this.schedTimer = null;
-    if (this.musicEl) {
-      this.musicEl.pause();
-      this.musicEl = null;
+    if (this.musicSrc) {
+      try {
+        this.musicSrc.stop();
+      } catch {
+        /* already stopped */
+      }
+      this.musicSrc = null;
     }
   }
 

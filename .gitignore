@@ -5,3 +5,9 @@ dist
 .env.local
 .DS_Store
 .vercel
+
+# raw source material: room photos show attendees' faces, video is third-party content.
+# (game uses the processed versions in public/ — regenerate with tools/process_assets.py)
+Assets/class/
+Assets/retro bg/
+.DS_Store

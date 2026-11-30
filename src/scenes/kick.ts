@@ -19,9 +19,11 @@ export function playKick(
   cam.pan(thief.x, thief.y, 450, "Sine.easeInOut");
 
   // stand-in for the thief (their live avatar is already gone from the snapshot)
-  const victim = scene.add.image(thief.x, thief.y, "avatar").setTint(Phaser.Display.Color.HexStringToColor(thief.color).color).setDepth(9000);
-  if (victim.width > 64) victim.setDisplaySize(54, 54 * (victim.height / victim.width));
-  else victim.setScale(1.3);
+  const vBody = scene.add.image(0, 0, "avatar-squint").setTint(Phaser.Display.Color.HexStringToColor(thief.color).color);
+  const victim = scene.add
+    .container(thief.x, thief.y, [scene.add.image(0, 0, "avatar-outline"), vBody])
+    .setScale(56 / vBody.width)
+    .setDepth(9000);
   const vName = scene.add
     .text(thief.x, thief.y - 30, thief.name, { fontFamily: "Rubik", fontStyle: "600", fontSize: "12px", color: "#c2311a", stroke: "#fff", strokeThickness: 3 })
     .setOrigin(0.5, 1)
@@ -31,7 +33,7 @@ export function playKick(
   const fromLeft = thief.x > 260;
   const dir = fromLeft ? 1 : -1;
   const jensen = scene.add.image(thief.x - dir * 420, thief.y - 10, "jensen").setDepth(9002).setOrigin(0.5, 0.75);
-  if (jensen.height > 140) jensen.setDisplaySize(84 * (jensen.width / jensen.height), 84);
+  jensen.setScale(96 / jensen.height);
   jensen.setFlipX(!fromLeft);
   const standX = thief.x - dir * 46;
 
@@ -82,7 +84,7 @@ export function playKick(
             shock.destroy();
             vName.destroy();
             const trail = scene.add.particles(0, 0, "star", {
-              follow: victim,
+              follow: victim as unknown as Phaser.GameObjects.Image,
               lifespan: 700,
               speed: { min: 20, max: 80 },
               scale: { start: 1.4, end: 0 },

@@ -178,3 +178,23 @@ input:focus { border-color: var(--orange); }
 .screen { z-index: 20; }
 .row.center .btn { margin-top: 0; }
 .row.center { margin-top: 16px; align-items: stretch; }
+
+/* ---------- retro skin (navy + pixel-art backdrop, cyan readouts) ---------- */
+.home-bg, .lobby-bg, .results-bg {
+  background:
+    repeating-linear-gradient(0deg, #0000 0 3px, #00000038 3px 4px),
+    linear-gradient(#0b102088, #0b1020cc),
+    url(/assets/lobby-bg.jpg) center / cover no-repeat,
+    #0b1020;
+  image-rendering: pixelated;
+}
+html, body { background: #0b1020; }
+.timer {
+  background: #0b1020;
+  color: #6ee7ff;
+  border: 3px solid #2a3550;
+  text-shadow: 0 0 8px #6ee7ff99;
+  box-shadow: inset 0 0 12px #000;
+}
+.timer.hurry { background: #2a0b12; color: #ff6b6b; text-shadow: 0 0 8px #ff6b6b; border-color: #5a1a24; }
+.wallet { background: #0b1020; border: 2px solid #2a3550; color: #ffd400; }

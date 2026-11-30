@@ -1,10 +1,11 @@
 import Phaser from "phaser";
 import { CONFIG as C } from "../../shared/config";
-import { DESKS, MAP_H, MAP_W, SNACK_TABLE, TEACHER_DESK, WALL, dist, moveWithCollision } from "../../shared/map";
+import { MAP_H, MAP_W, dist, moveWithCollision } from "../../shared/map";
 import { F, type GameEvent, type PubPlayer, type Snapshot } from "../../shared/types";
 import { audio } from "../audio";
 import { send } from "../net";
 import { bus, store } from "../state";
+import { drawHall } from "./hall";
 import { playKick } from "./kick";
 
 const hex = (c: string) => Phaser.Display.Color.HexStringToColor(c).color;
@@ -12,6 +13,8 @@ const hex = (c: string) => Phaser.Display.Color.HexStringToColor(c).color;
 interface Avatar {
   c: Phaser.GameObjects.Container;
   body: Phaser.GameObjects.Image;
+  fig: Phaser.GameObjects.Container;
+  squint: boolean;
   name: Phaser.GameObjects.Text;
   glow: Phaser.GameObjects.Ellipse;
   ice: Phaser.GameObjects.Text;
@@ -56,7 +59,7 @@ export class World extends Phaser.Scene {
 
     const cam = this.cameras.main;
     cam.setBounds(0, 0, MAP_W, MAP_H);
-    cam.setBackgroundColor("#2a2522");
+    cam.setBackgroundColor("#0b1020");
     this.fitCamera();
     this.scale.on("resize", () => this.fitCamera());
 
@@ -90,57 +93,7 @@ export class World extends Phaser.Scene {
   drawMap() {
     if (this.registry.get("realClassroom")) {
       this.add.image(0, 0, "classroom").setOrigin(0).setDisplaySize(MAP_W, MAP_H).setDepth(0);
-    } else {
-      const g = this.add.graphics().setDepth(0);
-      // floor tiles
-      for (let y = 0; y < MAP_H; y += 50)
-        for (let x = 0; x < MAP_W; x += 50) {
-          g.fillStyle(((x + y) / 50) % 2 === 0 ? 0xe9e1d2 : 0xe1d8c7, 1);
-          g.fillRect(x, y, 50, 50);
-        }
-      // walls
-      g.fillStyle(0x4b3f36, 1);
-      g.fillRect(0, 0, MAP_W, WALL);
-      g.fillRect(0, MAP_H - WALL, MAP_W, WALL);
-      g.fillRect(0, 0, WALL, MAP_H);
-      g.fillRect(MAP_W - WALL, 0, WALL, MAP_H);
-      // whiteboard / projector wall
-      g.fillStyle(0xfafafa, 1).fillRect(520, 4, 560, 30);
-      g.lineStyle(3, 0x9a9a9a).strokeRect(520, 4, 560, 30);
-      // door
-      g.fillStyle(0x8a5a35, 1).fillRect(MAP_W - WALL, 460, WALL, 90);
-      // windows
-      g.fillStyle(0x9fd3f0, 1);
-      for (const y of [140, 330, 700, 860]) g.fillRect(6, y, 28, 70);
-      // desks
-      for (const d of DESKS) {
-        g.fillStyle(0x000000, 0.12).fillRect(d.x + 4, d.y + 6, d.w, d.h);
-        g.fillStyle(0xa87b4f, 1).fillRect(d.x, d.y, d.w, d.h);
-        g.fillStyle(0x8b6239, 1).fillRect(d.x, d.y + d.h - 8, d.w, 8);
-        g.fillStyle(0x3a3a3a, 1).fillRect(d.x + 18, d.y + 14, 34, 22);
-        g.fillStyle(0x3a3a3a, 1).fillRect(d.x + 86, d.y + 14, 34, 22);
-      }
-      // teacher desk
-      const t = TEACHER_DESK;
-      g.fillStyle(0x6e4a2b, 1).fillRect(t.x, t.y, t.w, t.h);
-      // snack table
-      const s = SNACK_TABLE;
-      g.fillStyle(0xd6c3a0, 1).fillRect(s.x, s.y, s.w, s.h);
-      for (let i = 0; i < 5; i++) {
-        g.fillStyle(i % 2 ? 0xf5d547 : 0xe2a33b, 1).fillCircle(s.x + 35, s.y + 25 + i * 42, 14);
-      }
-      // rug in the aisle
-      g.fillStyle(0xd97757, 0.08).fillRoundedRect(690, 250, 220, 640, 20);
-
-      this.add
-        .text(800, 19, "CLAUDE BUILD DAY  •  FABLE CREDITS 🎟️", { fontFamily: "'Press Start 2P'", fontSize: "13px", color: "#d97757" })
-        .setOrigin(0.5)
-        .setDepth(1);
-      this.add
-        .text(s.x + 35, s.y - 12, "SNACKS", { fontFamily: "'Press Start 2P'", fontSize: "9px", color: "#4b3f36" })
-        .setOrigin(0.5)
-        .setDepth(1);
-    }
+    } else drawHall(this);
   }
 
   ensureStations(s: Snapshot) {
@@ -164,16 +117,17 @@ export class World extends Phaser.Scene {
     let a = this.avatars.get(p.id);
     if (a) return a;
     const glow = this.add.ellipse(0, 6, 54, 30, 0xffd400, 0).setStrokeStyle(0);
+    const outline = this.add.image(0, 0, "avatar-outline");
     const body = this.add.image(0, 0, "avatar");
-    if (body.width > 64) body.setDisplaySize(54, 54 * (body.height / body.width));
-    else body.setScale(1.3);
+    const scale = 56 / body.width;
+    const fig = this.add.container(0, 0, [outline, body]).setScale(scale);
     const name = this.add
       .text(0, -34, p.name, { fontFamily: "Rubik", fontStyle: "600", fontSize: "12px", color: "#1f1e1d", stroke: "#ffffff", strokeThickness: 3 })
       .setOrigin(0.5, 1);
     const ice = this.add.text(0, 0, "🧊", { fontSize: "34px" }).setOrigin(0.5).setAlpha(0);
     const emote = this.add.text(0, -48, "", { fontSize: "26px" }).setOrigin(0.5, 1);
-    const c = this.add.container(p.x, p.y, [glow, body, ice, name, emote]);
-    a = { c, body, name, glow, ice, emote, tx: p.x, ty: p.y, f: 0, color: "", label: "", seen: 0 };
+    const c = this.add.container(p.x, p.y, [glow, fig, ice, name, emote]);
+    a = { c, body, fig, squint: false, name, glow, ice, emote, tx: p.x, ty: p.y, f: 0, color: "", label: "", seen: 0 };
     this.avatars.set(p.id, a);
     return a;
   }
@@ -339,11 +293,16 @@ export class World extends Phaser.Scene {
       const moving = Math.abs(a.tx - a.c.x) + Math.abs(a.ty - a.c.y) > 1.5 || (id === store.myId && v.len > 0);
       const t = this.time.now / 1000;
       const stunned = a.f & F.STUNNED;
-      a.body.y = stunned ? -Math.abs(Math.sin(t * 14)) * 10 : moving ? -Math.abs(Math.sin(t * 16)) * 3 : 0;
-      a.body.angle = moving && !stunned ? Math.sin(t * 16) * 6 : a.f & F.WORKING ? Math.sin(t * 30) * 3 : 0;
+      const squint = (a.f & (F.FROZEN | F.STUNNED | F.SUS)) !== 0;
+      if (squint !== a.squint) {
+        a.squint = squint;
+        a.body.setTexture(squint ? "avatar-squint" : "avatar");
+      }
+      a.fig.y = stunned ? -Math.abs(Math.sin(t * 14)) * 10 : moving ? -Math.abs(Math.sin(t * 16)) * 3 : 0;
+      a.fig.angle = moving && !stunned ? Math.sin(t * 16) * 6 : a.f & F.WORKING ? Math.sin(t * 30) * 3 : 0;
       a.glow.setFillStyle(a.f & F.SUS ? 0xffd400 : a.f & F.DASH ? 0xe2a33b : 0x000000, a.f & F.SUS ? 0.55 + Math.sin(t * 10) * 0.2 : a.f & F.DASH ? 0.4 : 0.15);
       a.ice.setAlpha(a.f & F.FROZEN ? 0.85 : 0);
-      a.body.setAlpha(a.f & F.FROZEN ? 0.7 : 1);
+      a.fig.setAlpha(a.f & F.FROZEN ? 0.75 : 1);
     }
 
     this.drawHelpers();
