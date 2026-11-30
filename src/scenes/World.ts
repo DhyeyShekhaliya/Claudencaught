@@ -64,7 +64,7 @@ export class World extends Phaser.Scene {
     this.scale.on("resize", () => this.fitCamera());
 
     const kb = this.input.keyboard!;
-    this.keys = kb.addKeys("W,A,S,D,UP,DOWN,LEFT,RIGHT,E,SPACE,F,Q,R,C,ONE,TWO,THREE,FOUR") as Record<string, Phaser.Input.Keyboard.Key>;
+    this.keys = kb.addKeys("W,A,S,D,UP,DOWN,LEFT,RIGHT,E,SPACE,F,Q,R,C,ONE,TWO,THREE,FOUR", false) as Record<string, Phaser.Input.Keyboard.Key>;
     kb.on("keydown", (ev: KeyboardEvent) => this.onKey(ev));
 
     this.unsubs.push(
