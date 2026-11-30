@@ -103,10 +103,10 @@ function fmtTime(ms: number) {
 let lastSec = -1;
 function update(s: Snapshot) {
   const me = s.me;
-  els.mClass.style.width = `${Math.min(100, (s.classTotal / C.CLASS_TARGET) * 100)}%`;
-  els.mStolen.style.width = `${Math.min(100, (s.stolenTotal / C.STEAL_TARGET) * 100)}%`;
-  els.tClass.textContent = `${s.classTotal}/${C.CLASS_TARGET}`;
-  els.tStolen.textContent = `${s.stolenTotal}/${C.STEAL_TARGET}`;
+  els.mClass.style.width = `${Math.min(100, (s.classTotal / s.classTarget) * 100)}%`;
+  els.mStolen.style.width = `${Math.min(100, (s.stolenTotal / s.stealTarget) * 100)}%`;
+  els.tClass.textContent = `${s.classTotal}/${s.classTarget}`;
+  els.tStolen.textContent = `${s.stolenTotal}/${s.stealTarget}`;
   els.timer.textContent = fmtTime(s.timeLeft);
   els.timer.classList.toggle("hurry", s.timeLeft < 30_000);
   const sec = Math.ceil(s.timeLeft / 1000);

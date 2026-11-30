@@ -17,16 +17,17 @@ export const CONFIG = {
 
   // Round
   ROUND_MS: 180_000, // 3 minutes
-  CLASS_TARGET: 3000, // students win when class pool reaches this
-  STEAL_TARGET: 1400, // thieves win when stolen total reaches this
+  // Targets scale with team size so 4 players and 20 players both get ~2.5 min rounds
+  CLASS_PER_STUDENT: 1000, // class pool target = students × this
+  STEAL_PER_THIEF: 1600, // stolen target = thieves × this
 
   // Credit stations
   STATION_RANGE: 72,
   STATION_CAPACITY: 700,
   STATION_START: 450,
-  STATION_REGEN: 14, // credits / s
-  CLAIM_RATE: 40, // credits / s for a student at a station
-  SIPHON_RATE: 42, // credits / s for a thief at a station
+  STATION_REGEN: 18, // credits / s
+  CLAIM_RATE: 25, // credits / s for a student at a station
+  SIPHON_RATE: 32, // credits / s for a thief at a station
   SIPHON_FLICKER_CHANCE: 0.07, // per tick, station flashes red while siphoned (the "tell")
 
   // Thief pickpocket
@@ -49,7 +50,7 @@ export const CONFIG = {
 
   // Snack skills
   SKILLS: {
-    dhokla: { name: "Dhokla MCP", emoji: "🟨", charges: 2, desc: "Drop a fluffy trap. Thieves who step on it get stuck & glow SUS." },
+    dhokla: { name: "Dhokla MCP", emoji: "🟨", charges: 1, desc: "Drop a fluffy trap. Thieves who step on it get stuck & glow SUS." },
     gathiya: { name: "Gathiya Dash", emoji: "🥨", charges: 2, desc: "Crunchy speed burst. Thieves leave a crumb trail!" },
     fafda: { name: "Fafda Disguise", emoji: "🥖", charges: 1, desc: "Look like a random student for a few seconds." },
     chai: { name: "Chai Break", emoji: "☕", charges: 1, desc: "Everyone freezes. Team-wide, once per round." },

@@ -71,6 +71,8 @@ export default class Server implements Party.Server {
   qrLeakUntil = 0;
   chaiUntil = 0;
   chaiUsed = false;
+  classTarget = 0;
+  stealTarget = 0;
   timer: ReturnType<typeof setInterval> | null = null;
   lastResults: ServerMsg | null = null;
 
@@ -213,7 +215,7 @@ export default class Server implements Party.Server {
       p.role === "thief"
         ? [...this.players.values()].filter((o) => o.role === "thief" && o.id !== p.id && !o.spectator).map((o) => o.id)
         : [];
-    this.sendTo(p.id, { t: "you", id: p.id, role: p.role, teammates });
+    this.sendTo(p.id, { t: "you", id: p.id, role: p.role, teammates, classTarget: this.classTarget, stealTarget: this.stealTarget });
   }
 
   // ---------- round ----------
@@ -240,6 +242,8 @@ export default class Server implements Party.Server {
       this.players.set(p.id, fresh);
     });
 
+    this.classTarget = (roster.length - thieves) * C.CLASS_PER_STUDENT;
+    this.stealTarget = thieves * C.STEAL_PER_THIEF;
     this.stations = STATION_POS.map(([x, y], id) => ({ id, x, y, amt: C.STATION_START, flickUntil: 0 }));
     this.traps = [];
     this.crumbs = [];
@@ -329,14 +333,14 @@ export default class Server implements Party.Server {
 
     // win checks
     const thievesLeft = alive.filter((p) => p.role === "thief").length;
-    if (classTotal >= C.CLASS_TARGET) return this.endRound("student", "The class claimed all the credits! 🎓");
-    if (stolenTotal >= C.STEAL_TARGET) return this.endRound("thief", "The thieves walked off with the credits! 🥷");
+    if (classTotal >= this.classTarget) return this.endRound("student", "The class claimed all the credits! 🎓");
+    if (stolenTotal >= this.stealTarget) return this.endRound("thief", "The thieves walked off with the credits! 🥷");
     if (thievesLeft === 0) return this.endRound("student", "Every thief got kicked by Jensen! 🦵");
     if (alive.filter((p) => p.role === "student").length === 0)
       return this.endRound("thief", "No students left. Thieves own the classroom.");
     if (elapsed >= C.ROUND_MS) {
-      const cs = classTotal / C.CLASS_TARGET;
-      const ts = stolenTotal / C.STEAL_TARGET;
+      const cs = classTotal / this.classTarget;
+      const ts = stolenTotal / this.stealTarget;
       return ts > cs
         ? this.endRound("thief", "Time's up — the thieves were ahead! ⏰")
         : this.endRound("student", "Time's up — the class held on! ⏰");
@@ -510,6 +514,8 @@ export default class Server implements Party.Server {
         crumbs,
         classTotal,
         stolenTotal,
+        classTarget: this.classTarget,
+        stealTarget: this.stealTarget,
         timeLeft,
         qrLeakMs: Math.max(0, this.qrLeakUntil - now),
         chaiMs: Math.max(0, this.chaiUntil - now),
@@ -559,6 +565,8 @@ export default class Server implements Party.Server {
       reason,
       classTotal,
       stolenTotal,
+      classTarget: this.classTarget,
+      stealTarget: this.stealTarget,
       roles: inRound.map((p) => ({ id: p.id, name: p.name, color: p.color, role: p.role, busted: p.busted })),
       awards,
     };

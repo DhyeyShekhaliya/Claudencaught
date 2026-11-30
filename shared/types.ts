@@ -62,6 +62,8 @@ export interface Snapshot {
   crumbs: [number, number][];
   classTotal: number;
   stolenTotal: number;
+  classTarget: number;
+  stealTarget: number;
   timeLeft: number;
   qrLeakMs: number;
   chaiMs: number;
@@ -92,7 +94,7 @@ export type GameEvent =
 
 export type ServerMsg =
   | { t: "lobby"; phase: Phase; room: string; hostId: string | null; players: LobbyPlayer[] }
-  | { t: "you"; id: string; role: Role; teammates: string[] }
+  | { t: "you"; id: string; role: Role; teammates: string[]; classTarget: number; stealTarget: number }
   | Snapshot
   | { t: "event"; e: GameEvent }
   | {
@@ -101,6 +103,8 @@ export type ServerMsg =
       reason: string;
       classTotal: number;
       stolenTotal: number;
+      classTarget: number;
+      stealTarget: number;
       roles: { id: string; name: string; color: string; role: Role; busted: boolean }[];
       awards: Award[];
     }

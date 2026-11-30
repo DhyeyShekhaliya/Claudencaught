@@ -25,6 +25,17 @@ npm run dev          # PartyKit on :1999 + Vite on :5173 (also on your LAN IP fo
 ```
 Open http://localhost:5173 in a few tabs (each tab = a player). For phones on the same Wi-Fi, open the Network URL Vite prints — the lobby QR points there.
 
+## Test with bots
+```bash
+npm run dev                       # terminal 1
+# open http://localhost:5173, create a room, note the 4-letter code (e.g. ABCD)
+npm run bots -- ABCD 6            # terminal 2: 6 bots join; you're host → press Start
+npm run bots -- TEST 8 --start --loop   # bots-only match that replays forever (watch at /?room=TEST)
+```
+Bots wander the hall, claim/siphon at laptops, pickpocket, drop dhokla traps, dash, emote and
+sometimes accuse (occasionally wrongly). Point them at production with
+`PARTY_HOST=claudencaught.<you>.partykit.dev npm run bots -- ABCD`.
+
 ## Deploy (GitHub → Vercel + PartyKit)
 Vercel can't hold WebSockets, so the game server runs on PartyKit (free) and the client on Vercel.
 1. `npx partykit login` then `npm run deploy:party` → note the host, e.g. `claudencaught.<you>.partykit.dev`

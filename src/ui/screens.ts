@@ -154,7 +154,7 @@ async function renderLobby(msg: LobbyMsg | null) {
 
 // ---------- role reveal ----------
 
-function roleReveal() {
+function roleReveal(you: { classTarget: number; stealTarget: number }) {
   const thief = store.role === "thief";
   const mates = store.lobby?.players.filter((p) => store.teammates.includes(p.id)).map((p) => esc(p.name)) ?? [];
   const el = document.createElement("div");
@@ -166,8 +166,8 @@ function roleReveal() {
       <div class="reveal-role">${thief ? "THIEF" : "STUDENT"}</div>
       <div class="reveal-goal">${
         thief
-          ? `Steal ${C.STEAL_TARGET} credits. Siphon laptops & pickpocket (F). Don't get kicked.${mates.length ? `<br/><b>Your crew:</b> ${mates.join(", ")}` : ""}`
-          : `Claim ${C.CLASS_TARGET} credits for the class (hold E). Catch the thieves (Space).`
+          ? `Steal ${you.stealTarget} credits as a crew. Siphon laptops & pickpocket (F). Don't get kicked.${mates.length ? `<br/><b>Your crew:</b> ${mates.join(", ")}` : ""}`
+          : `Claim ${you.classTarget} credits for the class (hold E). Catch the thieves (Space).`
       }</div>
     </div>`;
   const hello = pickLine("roundStart");
@@ -199,7 +199,7 @@ function renderResults(r: ResultsMsg) {
       <p class="reason">${esc(r.reason)}</p>
       <p class="guj">“${esc(line.text)}”</p>
       ${mine ? `<p class="you-result">${iWon ? "You won! 🏆" : "You lost 😭"}</p>` : ""}
-      <div class="totals"><span>🎓 Class: <b>${r.classTotal}</b>/${C.CLASS_TARGET}</span><span>🥷 Stolen: <b>${r.stolenTotal}</b>/${C.STEAL_TARGET}</span></div>
+      <div class="totals"><span>🎓 Class: <b>${r.classTotal}</b>/${r.classTarget}</span><span>🥷 Stolen: <b>${r.stolenTotal}</b>/${r.stealTarget}</span></div>
       <h2>Awards</h2>
       <div class="awards">${
         r.awards.length
@@ -242,9 +242,9 @@ export function initScreens() {
       if (me?.spectator) hide();
     }
   });
-  bus.on("you", () => {
+  bus.on("you", (you: { classTarget: number; stealTarget: number }) => {
     hide();
-    roleReveal();
+    roleReveal(you);
     audio.music("game");
   });
   bus.on("results", (r: ResultsMsg) => renderResults(r));
