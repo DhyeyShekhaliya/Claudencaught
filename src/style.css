@@ -198,3 +198,4 @@ html, body { background: #0b1020; }
 }
 .timer.hurry { background: #2a0b12; color: #ff6b6b; text-shadow: 0 0 8px #ff6b6b; border-color: #5a1a24; }
 .wallet { background: #0b1020; border: 2px solid #2a3550; color: #ffd400; }
+.reveal-hello { font-family: var(--pixel); font-size: 16px; color: var(--yellow); margin-bottom: 8px; text-shadow: 3px 3px 0 var(--ink); animation: pop .4s .2s backwards; }

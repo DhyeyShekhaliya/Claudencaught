@@ -10,25 +10,28 @@ export interface Line {
 export const LINES: Record<string, Line[]> = {
   // a thief gets busted
   caught: [
+    { text: "Jati reje! 👋" },
+    { text: "Jati reje, chor bhai! 🦵" },
     { text: "Pakdai gayo! 😂" },
-    { text: "Aavjo, chor bhai! 👋" },
-    { text: "Gaya kaam thi! 🦵" },
-    { text: "Have bhaag, bhai!" },
   ],
   // someone accused an innocent student
   falseAlarm: [
+    { text: "Oo safed kapda! 🤡" },
+    { text: "Oo safed kapda, aa to nirdosh che!" },
     { text: "Su kare che bhai? 🤡" },
-    { text: "Gando thai gayo che ke?" },
-    { text: "Aa to nirdosh che, yaar!" },
   ],
   // you got pickpocketed
   robbed: [
+    { text: "Oo safed kapda, mara credits kya?! 😭" },
     { text: "Mara credits kya gaya?! 😭" },
     { text: "Aa shu thayu?!" },
     { text: "Koike haath maryo! 💸" },
   ],
+  // round start (role reveal)
+  roundStart: [{ text: "Hello friends! 😎", audio: "voice/hello-friends.mp3" }],
   // QR leak event
   qrLeak: [
+    { text: "Hello friends! QR leak thai gayo! 📲", audio: "voice/hello-friends.mp3" },
     { text: "Bhaago! QR leak thai gayo! 📲" },
     { text: "Jaldi karo, jaldi! Group ma QR aavi gayo!" },
   ],

@@ -170,8 +170,11 @@ function roleReveal() {
           : `Claim ${C.CLASS_TARGET} credits for the class (hold E). Catch the thieves (Space).`
       }</div>
     </div>`;
+  const hello = pickLine("roundStart");
+  el.querySelector(".reveal-inner")!.insertAdjacentHTML("afterbegin", `<div class="reveal-hello">${esc(hello.text)}</div>`);
   document.body.appendChild(el);
   audio.sfx("start");
+  setTimeout(() => audio.voice(hello.audio), 350);
   setTimeout(() => el.classList.add("out"), 2800);
   setTimeout(() => el.remove(), 3300);
 }
