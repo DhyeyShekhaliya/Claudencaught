@@ -5,12 +5,13 @@
   "type": "module",
   "scripts": {
     "dev": "concurrently -n party,web -c magenta,cyan \"npm:dev:party\" \"npm:dev:web\"",
-    "dev:web": "vite --host",
+    "dev:web": "vite",
     "dev:party": "wrangler dev --port 1999 --ip 0.0.0.0",
     "build": "tsc --noEmit && vite build",
     "typecheck": "tsc --noEmit && tsc --noEmit -p party",
     "deploy:party": "wrangler deploy",
-    "bots": "tsx tools/bots.ts"
+    "bots": "tsx tools/bots.ts",
+    "host": "npm run build && concurrently -n party,web -c magenta,cyan \"npm:dev:party\" \"vite preview\""
   },
   "dependencies": {
     "partyserver": "^0.5.10",

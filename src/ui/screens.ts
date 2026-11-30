@@ -26,7 +26,11 @@ function hide() {
 }
 
 function joinUrl(room: string) {
-  const base = (import.meta.env.VITE_PUBLIC_URL as string | undefined) || location.origin;
+  let base = (import.meta.env.VITE_PUBLIC_URL as string | undefined) || location.origin;
+  // opened on the laptop as localhost? phones can't reach that — use the laptop's Wi-Fi address
+  if (/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname) && __LAN_IP__ !== "localhost") {
+    base = `${location.protocol}//${__LAN_IP__}:${location.port}`;
+  }
   return `${base}/?room=${room}`;
 }
 

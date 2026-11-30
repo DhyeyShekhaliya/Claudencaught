@@ -18,7 +18,8 @@ const count = Number(args.find((a) => /^\d+$/.test(a)) ?? 5);
 const autoStart = args.includes("--start");
 const loop = args.includes("--loop");
 const host = process.env.PARTY_HOST ?? "127.0.0.1:1999";
-const proto = /^(localhost|127\.|192\.168\.|10\.|\[::1\])/.test(host) || host.endsWith(":1999") ? "ws" : "wss";
+// local addresses (with a port, or a bare IP) use ws://, deployed hosts use wss://
+const proto = /:\d+$/.test(host) || /^(localhost|\d+\.\d+\.\d+\.\d+)$/.test(host) ? "ws" : "wss";
 
 if (!room) {
   console.log("Usage: npm run bots -- <ROOM CODE> [count] [--start] [--loop]");

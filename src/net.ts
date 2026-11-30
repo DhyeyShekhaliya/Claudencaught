@@ -7,7 +7,7 @@ let socket: PartySocket | null = null;
 function partyHost() {
   const env = import.meta.env.VITE_PARTY_HOST as string | undefined;
   if (env) return env;
-  return `${location.hostname}:1999`; // `wrangler dev` (npm run dev)
+  return location.host; // same origin: Vite proxies /parties to the local game server
 }
 
 /** Stable per-tab id so a refresh rejoins the same player. */

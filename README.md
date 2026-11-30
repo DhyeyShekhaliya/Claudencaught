@@ -25,11 +25,28 @@ npm run dev          # game server (wrangler) on :1999 + Vite on :5173 (also on 
 ```
 Open http://localhost:5173 in a few tabs (each tab = a player). For phones on the same Wi-Fi, open the Network URL Vite prints — the lobby QR points there.
 
+## Host a game from your laptop (no deploy needed)
+```bash
+npm run host        # builds, then serves the game + game server on one port (5173)
+```
+Open the **Network** URL it prints (e.g. `http://192.168.x.x:5173`) — or just `localhost:5173`; the lobby QR
+automatically points at your laptop's Wi-Fi address. Everyone on the same Wi-Fi scans and plays.
+Keep the laptop awake and plugged in.
+
+If the venue Wi-Fi blocks devices from reaching each other (common on guest networks),
+use a free tunnel instead — no account needed:
+```bash
+brew install cloudflared
+cloudflared tunnel --url http://localhost:5173    # prints https://<random>.trycloudflare.com
+```
+Open that `trycloudflare.com` URL on your laptop and create the room there — the QR will use it, and it works from any network (even mobile data).
+
 ## Test with bots
 ```bash
-npm run dev                       # terminal 1
+npm run dev   # or: npm run host   # terminal 1
 # open http://localhost:5173, create a room, note the 4-letter code (e.g. ABCD)
 npm run bots -- ABCD 6            # terminal 2: 6 bots join; you're host → press Start
+PARTY_HOST=localhost:5173 npm run bots -- ABCD 6   # same, through the single-port proxy
 npm run bots -- TEST 8 --start --loop   # bots-only match that replays forever (watch at /?room=TEST)
 ```
 Bots wander the hall, claim/siphon at laptops, pickpocket, drop dhokla traps, dash, emote and
